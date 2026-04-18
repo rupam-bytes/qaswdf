@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SECCOM 2025 | Admin — Restricted</title>
+<link rel="icon" href="https://upload.wikimedia.org/wikipedia/en/thumb/3/36/Brainware_University.svg/250px-Brainware_University.svg.png">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060a18;--surface:rgba(255,255,255,.04);--surface2:rgba(255,255,255,.08);
+  --border:rgba(255,255,255,.1);--accent:#6366f1;--accent2:#06b6d4;--accent3:#f59e0b;
+  --success:#10b981;--danger:#ef4444;--text:#f1f5f9;--muted:#64748b;
+  --gold:#ffd700;--silver:#c0c0c0;--bronze:#cd7f32;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+h1,h2,h3{font-family:'Syne',sans-serif}
+.mono{font-family:'DM Mono',monospace}
+
+/* ── Login ── */
+#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:radial-gradient(ellipse at 20% 80%,rgba(99,102,241,.25) 0%,transparent 50%),
+             radial-gradient(ellipse at 80% 20%,rgba(6,182,212,.15) 0%,transparent 50%)}
+.login-card{width:100%;max-width:400px;background:rgba(255,255,255,.05);backdrop-filter:blur(24px);
+  border:1px solid var(--border);border-radius:24px;padding:44px 36px;
+  box-shadow:0 40px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)}
+.login-card .logo{width:64px;height:64px;border-radius:14px;border:2px solid var(--border);margin-bottom:20px}
+.login-card h1{font-size:1.7rem;font-weight:800;margin-bottom:6px}
+.login-card p{color:var(--muted);font-size:.85rem;margin-bottom:32px}
+.field{margin-bottom:18px}
+.field label{display:block;font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.field input,.field textarea,.field select{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:12px;
+  padding:12px 16px;color:var(--text);font-size:.9rem;font-family:'DM Sans',sans-serif;
+  outline:none;transition:border-color .2s,box-shadow .2s;resize:vertical}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,102,241,.2)}
+.field textarea{min-height:80px}
+.field select option{background:#1e293b}
+
+/* ── Buttons ── */
+.btn{padding:12px 20px;border:none;border-radius:12px;font-size:.9rem;font-weight:700;cursor:pointer;
+  transition:all .2s;font-family:'Syne',sans-serif;display:inline-flex;align-items:center;gap:8px}
+.btn-full{width:100%;justify-content:center}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#4f46e5);color:#fff;box-shadow:0 8px 24px rgba(99,102,241,.3)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 12px 32px rgba(99,102,241,.4)}
+.btn-cyan{background:linear-gradient(135deg,var(--accent2),#0891b2);color:#fff;box-shadow:0 6px 16px rgba(6,182,212,.25)}
+.btn-cyan:hover{transform:translateY(-1px)}
+.btn-success{background:linear-gradient(135deg,var(--success),#059669);color:#fff}
+.btn-success:hover{transform:translateY(-1px)}
+.btn-danger{background:linear-gradient(135deg,var(--danger),#dc2626);color:#fff}
+.btn-danger:hover{transform:translateY(-1px)}
+.btn-amber{background:linear-gradient(135deg,var(--accent3),#d97706);color:#fff}
+.btn-amber:hover{transform:translateY(-1px)}
+.btn-ghost{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--surface2)}
+.btn-sm{padding:7px 14px;font-size:.8rem;border-radius:9px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+
+/* ── App ── */
+#dashboard-screen{display:none;flex-direction:column;min-height:100vh}
+#dashboard-screen.active{display:flex}
+
+/* ── Topbar ── */
+.topbar{background:rgba(6,10,24,.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);
+  padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.topbar-left{display:flex;align-items:center;gap:14px}
+.topbar-title{font-size:1.1rem;font-weight:800}
+.topbar-title small{color:var(--muted);font-weight:400;font-size:.75rem;font-family:'DM Sans',sans-serif;margin-left:6px}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.live-badge{display:flex;align-items:center;gap:6px;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.3);
+  border-radius:20px;padding:6px 14px;font-size:.8rem;font-weight:600;color:var(--success)}
+.live-dot{width:7px;height:7px;background:var(--success);border-radius:50%;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.3}}
+.icon-btn{width:36px;height:36px;border:1px solid var(--border);border-radius:10px;background:var(--surface);
+  color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;font-size:.85rem;border-radius:10px}
+.icon-btn:hover{background:var(--surface2);border-color:var(--accent)}
+
+/* ── Nav ── */
+.sidebar-nav{display:flex;overflow-x:auto;gap:4px;padding:12px 28px;border-bottom:1px solid var(--border);
+  background:rgba(0,0,0,.2);scrollbar-width:none}
+.sidebar-nav::-webkit-scrollbar{display:none}
+.nav-btn{flex-shrink:0;padding:8px 16px;border:1px solid transparent;border-radius:10px;
+  background:transparent;color:var(--muted);cursor:pointer;font-size:.85rem;font-family:'DM Sans',sans-serif;
+  font-weight:600;transition:all .2s;display:flex;align-items:center;gap:6px}
+.nav-btn:hover{background:var(--surface);color:var(--text)}
+.nav-btn.active{background:var(--surface2);color:var(--text);border-color:var(--border)}
+
+/* ── Main content ── */
+.main-content{flex:1;padding:28px;overflow-y:auto}
+.section{display:none}
+.section.active{display:block}
+.section-title{font-size:1.3rem;font-weight:800;margin-bottom:4px}
+.section-sub{color:var(--muted);font-size:.85rem;margin-bottom:24px}
+
+/* ── Stats row ── */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:28px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;
+  display:flex;align-items:center;gap:14px}
+.stat-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.stat-icon.purple{background:rgba(99,102,241,.2);color:var(--accent)}
+.stat-icon.cyan{background:rgba(6,182,212,.2);color:var(--accent2)}
+.stat-icon.green{background:rgba(16,185,129,.2);color:var(--success)}
+.stat-icon.amber{background:rgba(245,158,11,.2);color:var(--accent3)}
+.stat-val{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800}
+.stat-lbl{font-size:.75rem;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.06em}
+
+/* ── Cards ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:22px;margin-bottom:20px}
+.card-title{font-size:1rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;color:var(--text)}
+.card-title i{color:var(--accent)}
+
+/* ── Leaderboard ── */
+.lb-table{width:100%;border-collapse:collapse}
+.lb-table th{text-align:left;padding:10px 14px;font-size:.75rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--border)}
+.lb-table td{padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.05);font-size:.9rem;vertical-align:middle}
+.lb-table tr:hover td{background:rgba(255,255,255,.02)}
+.lb-table tr:last-child td{border-bottom:none}
+.rank-badge{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;
+  border-radius:8px;font-weight:800;font-size:.85rem;font-family:'Syne',sans-serif}
+.rank-1{background:rgba(255,215,0,.2);color:var(--gold)}
+.rank-2{background:rgba(192,192,192,.2);color:var(--silver)}
+.rank-3{background:rgba(205,127,50,.2);color:var(--bronze)}
+.rank-n{background:var(--surface2);color:var(--muted)}
+.score-pill{background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:20px;
+  padding:4px 12px;font-size:.8rem;font-weight:700;font-family:'Syne',sans-serif}
+
+/* ── Clues table ── */
+.clue-row td{vertical-align:middle}
+.tier-chip{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700;
+  background:rgba(99,102,241,.2);color:var(--accent);border:1px solid rgba(99,102,241,.3)}
+.flag-preview{font-family:'DM Mono',monospace;font-size:.78rem;color:var(--accent2);
+  background:rgba(6,182,212,.08);padding:3px 8px;border-radius:6px;max-width:180px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block}
+
+/* ── Game control ── */
+.control-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+@media(max-width:640px){.control-grid{grid-template-columns:1fr}}
+.control-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px}
+.control-card h4{font-size:.9rem;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.tier-display{font-family:'Syne',sans-serif;font-size:2.5rem;font-weight:800;color:var(--accent);text-align:center;padding:12px 0}
+.tier-controls{display:flex;gap:8px}
+.tier-controls input{flex:1;background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:10px;
+  padding:10px 14px;color:var(--text);font-size:1rem;font-family:'DM Mono',monospace;outline:none}
+.tier-controls input:focus{border-color:var(--accent)}
+
+/* ── Submissions feed ── */
+.sub-feed{display:grid;gap:8px;max-height:500px;overflow-y:auto}
+.sub-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;
+  display:flex;align-items:center;gap:12px;font-size:.85rem}
+.sub-result{width:80px;flex-shrink:0;font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:6px;text-align:center}
+.sub-correct{background:rgba(16,185,129,.2);color:var(--success);border:1px solid rgba(16,185,129,.3)}
+.sub-wrong{background:rgba(239,68,68,.15);color:var(--danger);border:1px solid rgba(239,68,68,.25)}
+.sub-rabbit{background:rgba(245,158,11,.15);color:var(--accent3);border:1px solid rgba(245,158,11,.25)}
+.sub-info{flex:1}
+.sub-team{font-weight:600}
+.sub-flag{font-family:'DM Mono',monospace;font-size:.78rem;color:var(--muted)}
+
+/* ── Modal ── */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;z-index:200;padding:20px;display:none}
+.modal.open{display:flex}
+.modal-card{background:#0f1629;border:1px solid var(--border);border-radius:20px;padding:28px;
+  width:100%;max-width:540px;max-height:90vh;overflow-y:auto;position:relative}
+.modal-card h3{font-size:1.2rem;font-weight:800;margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.close-btn{position:absolute;top:16px;right:16px;width:32px;height:32px;background:var(--surface2);
+  border:none;color:var(--muted);border-radius:8px;cursor:pointer;font-size:1.1rem;
+  display:flex;align-items:center;justify-content:center;transition:color .2s}
+.close-btn:hover{color:var(--text)}
+
+/* ── Spinner ── */
+.spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);
+  border-left-color:#fff;border-radius:50%;animation:rotating 1s linear infinite}
+@keyframes rotating{to{transform:rotate(360deg)}}
+
+/* ── Toast ── */
+#notif-toast{position:fixed;bottom:24px;right:24px;z-index:300;min-width:280px;
+  background:#1e293b;border:1px solid var(--border);border-radius:14px;padding:14px 18px;
+  display:none;animation:slideUp .3s ease-out;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+#notif-toast.success-t{border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.1)}
+#notif-toast.danger-t{border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.1)}
+
+/* ── Responsive tables ── */
+.table-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+.table-wrap table{width:100%;border-collapse:collapse}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <img src="https://upload.wikimedia.org/wikipedia/en/thumb/3/36/Brainware_University.svg/250px-Brainware_University.svg.png" class="logo">
+    <h1>Admin Portal</h1>
+    <p>SECCOM 2025 Treasure Hunt — Restricted Access</p>
+    <div class="field"><label>Email</label><input id="l-email" type="email" placeholder="admin@seccom2025.local" autocomplete="username"></div>
+    <div class="field"><label>Password</label><input id="l-pass" type="password" placeholder="••••••••" autocomplete="current-password"></div>
+    <button class="btn btn-primary btn-full" onclick="doAdminLogin()"><i class="fas fa-lock-open"></i> Enter Dashboard</button>
+    <div style="color:var(--danger);font-size:.85rem;text-align:center;margin-top:14px;min-height:20px" id="login-err"></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard-screen">
+  <div class="topbar">
+    <div class="topbar-left">
+      <img src="https://upload.wikimedia.org/wikipedia/en/thumb/3/36/Brainware_University.svg/250px-Brainware_University.svg.png" style="width:32px;height:32px;border-radius:8px">
+      <div class="topbar-title">SECCOM 2025 <small>Admin</small></div>
+    </div>
+    <div class="topbar-right">
+      <div class="live-badge"><div class="live-dot"></div><span id="live-count">0</span> online</div>
+      <button class="icon-btn" onclick="refreshAll()" title="Refresh"><i class="fas fa-sync-alt"></i></button>
+      <button class="icon-btn" onclick="doAdminLogout()" title="Logout"><i class="fas fa-sign-out-alt"></i></button>
+    </div>
+  </div>
+
+  <div class="sidebar-nav">
+    <button class="nav-btn active" onclick="switchSection('overview',this)"><i class="fas fa-chart-line"></i>Overview</button>
+    <button class="nav-btn" onclick="switchSection('game',this)"><i class="fas fa-gamepad"></i>Game Control</button>
+    <button class="nav-btn" onclick="switchSection('clues',this)"><i class="fas fa-map-pin"></i>Clues</button>
+    <button class="nav-btn" onclick="switchSection('teams',this)"><i class="fas fa-users"></i>Teams</button>
+    <button class="nav-btn" onclick="switchSection('submissions',this)"><i class="fas fa-paper-plane"></i>Submissions</button>
+    <button class="nav-btn" onclick="switchSection('broadcast',this)"><i class="fas fa-broadcast-tower"></i>Broadcast</button>
+  </div>
+
+  <div class="main-content">
+
+    <!-- OVERVIEW -->
+    <div id="sec-overview" class="section active">
+      <div class="section-title">Dashboard Overview</div>
+      <div class="section-sub">Live stats and leaderboard</div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-icon purple"><i class="fas fa-users"></i></div><div><div class="stat-val" id="st-teams">—</div><div class="stat-lbl">Teams</div></div></div>
+        <div class="stat-card"><div class="stat-icon cyan"><i class="fas fa-wifi"></i></div><div><div class="stat-val" id="st-online">—</div><div class="stat-lbl">Online Now</div></div></div>
+        <div class="stat-card"><div class="stat-icon green"><i class="fas fa-map-pin"></i></div><div><div class="stat-val" id="st-clues">—</div><div class="stat-lbl">Clues</div></div></div>
+        <div class="stat-card"><div class="stat-icon amber"><i class="fas fa-layer-group"></i></div><div><div class="stat-val" id="st-tier">—</div><div class="stat-lbl">Current Tier</div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="fas fa-trophy"></i> Live Leaderboard</div>
+        <div class="table-wrap">
+          <table class="lb-table">
+            <thead><tr><th>Rank</th><th>Team</th><th>Solved</th><th>R.Holes</th><th>Score</th><th>Actions</th></tr></thead>
+            <tbody id="lb-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME CONTROL -->
+    <div id="sec-game" class="section">
+      <div class="section-title">Game Control</div>
+      <div class="section-sub">Manage game flow and send announcements</div>
+      <div class="control-grid">
+        <div class="control-card">
+          <h4><i class="fas fa-layer-group" style="color:var(--accent)"></i> Clue Tier</h4>
+          <div class="tier-display" id="tier-display">—</div>
+          <div class="tier-controls">
+            <input type="number" id="tier-input" min="1" placeholder="New tier">
+            <button class="btn btn-success btn-sm" onclick="setTier()"><i class="fas fa-check"></i> Set</button>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="btn btn-ghost btn-sm" style="flex:1" onclick="incrementTier(-1)"><i class="fas fa-minus"></i></button>
+            <button class="btn btn-ghost btn-sm" style="flex:1" onclick="incrementTier(1)"><i class="fas fa-plus"></i></button>
+          </div>
+        </div>
+        <div class="control-card">
+          <h4><i class="fas fa-power-off" style="color:var(--success)"></i> Game State</h4>
+          <div style="text-align:center;padding:12px 0">
+            <div style="font-size:.85rem;color:var(--muted);margin-bottom:12px">Current status</div>
+            <div id="game-status-badge" style="display:inline-block;padding:8px 24px;border-radius:20px;font-weight:700;margin-bottom:16px">Unknown</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button class="btn btn-success btn-sm" onclick="toggleGame(true)" style="justify-content:center"><i class="fas fa-play"></i> Start</button>
+            <button class="btn btn-danger btn-sm" onclick="toggleGame(false)" style="justify-content:center"><i class="fas fa-pause"></i> Pause</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLUES -->
+    <div id="sec-clues" class="section">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+        <div><div class="section-title">Manage Clues</div><div class="section-sub" style="margin-bottom:0">Add, edit, delete clues</div></div>
+        <button class="btn btn-success" onclick="openAddClue()"><i class="fas fa-plus"></i> Add Clue</button>
+      </div>
+      <div class="card" style="padding:0">
+        <div class="table-wrap" style="border:none">
+          <table style="width:100%;border-collapse:collapse">
+            <thead><tr style="border-bottom:1px solid var(--border)">
+              <th style="padding:12px 16px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)">Title</th>
+              <th style="padding:12px 16px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)">Tier</th>
+              <th style="padding:12px 16px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)">Points</th>
+              <th style="padding:12px 16px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)">Flag Preview</th>
+              <th style="padding:12px 16px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)">Actions</th>
+            </tr></thead>
+            <tbody id="clues-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEAMS -->
+    <div id="sec-teams" class="section">
+      <div class="section-title">Teams</div>
+      <div class="section-sub">All registered teams</div>
+      <div class="card" style="padding:0">
+        <div class="table-wrap" style="border:none">
+          <table style="width:100%;border-collapse:collapse">
+            <thead><tr style="border-bottom:1px solid var(--border)">
+              <th style="padding:12px 16px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)">Team Name</th>
+              <th style="padding:12px 16px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)">Score</th>
+              <th style="padding:12px 16px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)">Solved</th>
+              <th style="padding:12px 16px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)">Members</th>
+              <th style="padding:12px 16px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)">Actions</th>
+            </tr></thead>
+            <tbody id="teams-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBMISSIONS -->
+    <div id="sec-submissions" class="section">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+        <div><div class="section-title">Submission Log</div><div class="section-sub" style="margin-bottom:0">All flag submissions</div></div>
+        <button class="btn btn-ghost" onclick="loadSubmissions()"><i class="fas fa-sync-alt"></i> Refresh</button>
+      </div>
+      <div class="sub-feed" id="sub-feed"></div>
+    </div>
+
+    <!-- BROADCAST -->
+    <div id="sec-broadcast" class="section">
+      <div class="section-title">Broadcast</div>
+      <div class="section-sub">Send announcements to all active players</div>
+      <div class="card">
+        <div class="card-title"><i class="fas fa-broadcast-tower"></i> New Broadcast</div>
+        <div class="field"><label>Message</label><textarea id="bc-msg" placeholder="Type your announcement here…" rows="4"></textarea></div>
+        <button class="btn btn-cyan" onclick="sendBroadcast()"><i class="fas fa-paper-plane"></i> Send to All Players</button>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="fas fa-history"></i> Broadcast History</div>
+        <div id="bc-history"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ADD/EDIT CLUE MODAL -->
+<div id="clue-modal" class="modal">
+  <div class="modal-card">
+    <button class="close-btn" onclick="closeClueModal()">×</button>
+    <h3><i class="fas fa-map-pin" style="color:var(--accent)"></i> <span id="modal-title-text">Add Clue</span></h3>
+    <input type="hidden" id="edit-clue-id">
+    <div class="field"><label>Title</label><input id="c-title" type="text" placeholder="Clue title"></div>
+    <div class="field"><label>Clue Text</label><textarea id="c-text" placeholder="The clue description…"></textarea></div>
+    <div class="field"><label>Correct Flag</label><input id="c-flag" type="text" placeholder="FLAG{correct_answer}" class="mono"></div>
+    <div class="field"><label>Rabbit Hole Flag (Optional)</label><input id="c-rabbit" type="text" placeholder="FLAG{wrong_path}" class="mono"></div>
+    <div class="field"><label>Hint (Optional)</label><input id="c-hint" type="text" placeholder="A subtle nudge…"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="field"><label>Unlock Tier</label><input id="c-tier" type="number" min="1" value="1"></div>
+      <div class="field"><label>Points</label><input id="c-points" type="number" min="10" value="100"></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+      <button class="btn btn-ghost" onclick="closeClueModal()">Cancel</button>
+      <button class="btn btn-success" onclick="saveClue()"><i class="fas fa-save"></i> Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT SCORE MODAL -->
+<div id="score-modal" class="modal">
+  <div class="modal-card" style="max-width:360px">
+    <button class="close-btn" onclick="closeModal('score-modal')">×</button>
+    <h3><i class="fas fa-star" style="color:var(--accent3)"></i> Edit Score</h3>
+    <div style="font-weight:600;margin-bottom:16px" id="score-team-name"></div>
+    <input type="hidden" id="score-team-id">
+    <div class="field"><label>New Score</label><input id="score-input" type="number" min="0"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeModal('score-modal')">Cancel</button>
+      <button class="btn btn-amber" onclick="saveScore()"><i class="fas fa-check"></i> Update</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATION TOAST -->
+<div id="notif-toast"></div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────────────────────
+const API = window.location.origin;
+let adminToken = sessionStorage.getItem('admin_token');
+let currentTier = 1;
+let gameActive = false;
+let ws = null;
+
+// ── AUTH ────────────────────────────────────────────────────────────────────
+async function doAdminLogin() {
+  const email = document.getElementById('l-email').value.trim();
+  const pass  = document.getElementById('l-pass').value;
+  const errEl = document.getElementById('login-err');
+  errEl.textContent = '';
+  try {
+    const r = await apiPost('/api/admin/login', { email, password: pass });
+    adminToken = r.token;
+    sessionStorage.setItem('admin_token', adminToken);
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('dashboard-screen').classList.add('active');
+    initDashboard();
+  } catch (e) { errEl.textContent = e.message || 'Login failed'; }
+}
+
+function doAdminLogout() {
+  sessionStorage.clear();
+  adminToken = null;
+  if (ws) ws.close();
+  document.getElementById('dashboard-screen').classList.remove('active');
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+// auto-restore session
+window.addEventListener('load', () => {
+  if (adminToken) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('dashboard-screen').classList.add('active');
+    initDashboard();
+  }
+});
+
+// ── API HELPERS ─────────────────────────────────────────────────────────────
+async function apiGet(path) {
+  const r = await fetch(API+path, { headers:{ Authorization:'Bearer '+adminToken } });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error||'Error');
+  return d;
+}
+async function apiPost(path, body, method='POST') {
+  const r = await fetch(API+path, { method, headers:{'Content-Type':'application/json','Authorization':'Bearer '+adminToken}, body:JSON.stringify(body) });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error||'Error');
+  return d;
+}
+async function apiDel(path) {
+  const r = await fetch(API+path, { method:'DELETE', headers:{ Authorization:'Bearer '+adminToken } });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error||'Error');
+  return d;
+}
+
+// ── INIT ────────────────────────────────────────────────────────────────────
+function initDashboard() {
+  loadDashboard();
+  connectAdminWS();
+  setInterval(loadDashboard, 30000);
+}
+
+async function loadDashboard() {
+  try {
+    const d = await apiGet('/api/admin/dashboard');
+    currentTier = d.state?.currentTier || 1;
+    gameActive  = d.state?.gameActive ?? false;
+    renderStats(d);
+    renderLeaderboard(d.leaderboard);
+    document.getElementById('tier-display').textContent = currentTier;
+    document.getElementById('tier-input').value = currentTier;
+    updateGameStatus();
+    document.getElementById('live-count').textContent = d.activeClients || 0;
+    document.getElementById('st-online').textContent = d.activeClients || 0;
+  } catch (e) { console.error(e); notify('Dashboard load failed','danger'); }
+}
+
+function refreshAll() { loadDashboard(); const s = document.querySelector('.section.active'); if (s) loadSectionData(s.id); }
+
+function renderStats(d) {
+  document.getElementById('st-teams').textContent = d.totalTeams || 0;
+  document.getElementById('st-clues').textContent = d.clues?.length || 0;
+  document.getElementById('st-tier').textContent  = currentTier;
+}
+
+function renderLeaderboard(lb) {
+  const tbody = document.getElementById('lb-body');
+  if (!lb?.length) { tbody.innerHTML = '<tr><td colspan="6" style="padding:24px;text-align:center;color:var(--muted)">No teams yet</td></tr>'; return; }
+  tbody.innerHTML = lb.slice(0,50).map(t => {
+    const r = t.rank<=3 ? `rank-${t.rank}` : 'rank-n';
+    return `<tr>
+      <td><span class="rank-badge ${r}">${t.rank}</span></td>
+      <td style="font-weight:600">${esc(t.teamName)}</td>
+      <td>${t.solvedCount||0}</td>
+      <td>${t.rabbitHoles||0}</td>
+      <td><span class="score-pill">${t.score||0}</span></td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap;padding:8px 14px">
+        <button class="btn btn-amber btn-sm" onclick="openScoreEdit('${t.teamId}','${esc(t.teamName)}',${t.score||0})"><i class="fas fa-edit"></i></button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ── SECTION NAV ─────────────────────────────────────────────────────────────
+function switchSection(name, btn) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  btn.classList.add('active');
+  loadSectionData('sec-'+name);
+}
+
+function loadSectionData(id) {
+  switch(id) {
+    case 'sec-clues':       loadClues(); break;
+    case 'sec-teams':       loadTeams(); break;
+    case 'sec-submissions': loadSubmissions(); break;
+    case 'sec-broadcast':   loadBroadcasts(); break;
+  }
+}
+
+// ── GAME CONTROL ─────────────────────────────────────────────────────────────
+async function setTier() {
+  const t = parseInt(document.getElementById('tier-input').value);
+  if (!t || t < 1) return notify('Invalid tier','danger');
+  try {
+    await apiPost('/api/admin/game/tier', { tier: t });
+    currentTier = t;
+    document.getElementById('tier-display').textContent = t;
+    document.getElementById('st-tier').textContent = t;
+    notify(`Tier set to ${t}`,'success');
+  } catch (e) { notify(e.message,'danger'); }
+}
+
+function incrementTier(delta) {
+  const inp = document.getElementById('tier-input');
+  inp.value = Math.max(1, (parseInt(inp.value)||currentTier) + delta);
+  setTier();
+}
+
+async function toggleGame(active) {
+  try {
+    await apiPost('/api/admin/game/toggle', { active });
+    gameActive = active;
+    updateGameStatus();
+    notify(active ? 'Game started!' : 'Game paused','success');
+  } catch (e) { notify(e.message,'danger'); }
+}
+
+function updateGameStatus() {
+  const badge = document.getElementById('game-status-badge');
+  if (gameActive) {
+    badge.textContent = '● ACTIVE';
+    badge.style.background = 'rgba(16,185,129,.2)';
+    badge.style.color = 'var(--success)';
+    badge.style.border = '1px solid rgba(16,185,129,.4)';
+  } else {
+    badge.textContent = '⏸ PAUSED';
+    badge.style.background = 'rgba(239,68,68,.15)';
+    badge.style.color = 'var(--danger)';
+    badge.style.border = '1px solid rgba(239,68,68,.3)';
+  }
+}
+
+// ── CLUES ────────────────────────────────────────────────────────────────────
+let cluesList = [];
+
+async function loadClues() {
+  try {
+    const d = await apiGet('/api/admin/dashboard');
+    cluesList = d.clues || [];
+    renderClues();
+  } catch { notify('Failed to load clues','danger'); }
+}
+
+function renderClues() {
+  const tbody = document.getElementById('clues-tbody');
+  if (!cluesList.length) { tbody.innerHTML = '<tr><td colspan="5" style="padding:24px;text-align:center;color:var(--muted)">No clues yet</td></tr>'; return; }
+  tbody.innerHTML = cluesList.sort((a,b)=>a.unlockTier-b.unlockTier).map(c => `
+    <tr style="border-bottom:1px solid rgba(255,255,255,.05)">
+      <td style="padding:12px 16px;font-weight:600">${esc(c.title)}</td>
+      <td style="padding:12px 16px"><span class="tier-chip">Tier ${c.unlockTier}</span></td>
+      <td style="padding:12px 16px">${c.points||100}</td>
+      <td style="padding:12px 16px"><span class="flag-preview">${esc(c.flag||'')}</span></td>
+      <td style="padding:12px 16px;display:flex;gap:6px">
+        <button class="btn btn-ghost btn-sm" onclick="openEditClue('${c.clueId}')"><i class="fas fa-pen"></i></button>
+        <button class="btn btn-danger btn-sm" onclick="deleteClue('${c.clueId}','${esc(c.title)}')"><i class="fas fa-trash"></i></button>
+      </td>
+    </tr>`).join('');
+}
+
+function openAddClue() {
+  document.getElementById('modal-title-text').textContent = 'Add Clue';
+  document.getElementById('edit-clue-id').value = '';
+  ['c-title','c-text','c-flag','c-rabbit','c-hint'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('c-tier').value = currentTier;
+  document.getElementById('c-points').value = 100;
+  openModal('clue-modal');
+}
+
+function openEditClue(id) {
+  const c = cluesList.find(x=>x.clueId===id);
+  if (!c) return;
+  document.getElementById('modal-title-text').textContent = 'Edit Clue';
+  document.getElementById('edit-clue-id').value = id;
+  document.getElementById('c-title').value  = c.title||'';
+  document.getElementById('c-text').value   = c.clueText||'';
+  document.getElementById('c-flag').value   = c.flag||'';
+  document.getElementById('c-rabbit').value = c.rabbitHoleFlag||'';
+  document.getElementById('c-hint').value   = c.hint||'';
+  document.getElementById('c-tier').value   = c.unlockTier||1;
+  document.getElementById('c-points').value = c.points||100;
+  openModal('clue-modal');
+}
+
+async function saveClue() {
+  const id     = document.getElementById('edit-clue-id').value;
+  const body   = {
+    title: document.getElementById('c-title').value.trim(),
+    clueText: document.getElementById('c-text').value.trim(),
+    flag: document.getElementById('c-flag').value.trim(),
+    rabbitHoleFlag: document.getElementById('c-rabbit').value.trim()||null,
+    hint: document.getElementById('c-hint').value.trim()||null,
+    unlockTier: parseInt(document.getElementById('c-tier').value)||1,
+    points: parseInt(document.getElementById('c-points').value)||100,
+  };
+  if (!body.title||!body.clueText||!body.flag) return notify('Fill required fields','danger');
+  try {
+    if (id) await apiPost('/api/admin/clues/'+id, body, 'PUT');
+    else    await apiPost('/api/admin/clues', body);
+    closeClueModal();
+    loadClues();
+    notify(id?'Clue updated':'Clue added','success');
+  } catch (e) { notify(e.message,'danger'); }
+}
+
+async function deleteClue(id, name) {
+  if (!confirm(`Delete clue "${name}"?`)) return;
+  try {
+    await apiDel('/api/admin/clues/'+id);
+    loadClues();
+    notify('Clue deleted','success');
+  } catch (e) { notify(e.message,'danger'); }
+}
+
+// ── TEAMS ────────────────────────────────────────────────────────────────────
+async function loadTeams() {
+  try {
+    const d = await apiGet('/api/admin/teams');
+    renderTeams(d.teams);
+  } catch { notify('Failed to load teams','danger'); }
+}
+
+function renderTeams(teams) {
+  const tbody = document.getElementById('teams-tbody');
+  if (!teams?.length) { tbody.innerHTML = '<tr><td colspan="5" style="padding:24px;text-align:center;color:var(--muted)">No teams yet</td></tr>'; return; }
+  tbody.innerHTML = teams.sort((a,b)=>b.score-a.score).map(t => `
+    <tr style="border-bottom:1px solid rgba(255,255,255,.05)">
+      <td style="padding:12px 16px;font-weight:600">${esc(t.teamName)}</td>
+      <td style="padding:12px 16px"><span class="score-pill">${t.score||0}</span></td>
+      <td style="padding:12px 16px">${(t.solvedClues||[]).length}</td>
+      <td style="padding:12px 16px;font-size:.82rem;color:var(--muted)">${(t.memberNames||[]).join(', ')||'—'}</td>
+      <td style="padding:12px 16px;display:flex;gap:6px">
+        <button class="btn btn-amber btn-sm" onclick="openScoreEdit('${t.teamId}','${esc(t.teamName)}',${t.score||0})"><i class="fas fa-edit"></i></button>
+        <button class="btn btn-danger btn-sm" onclick="deleteTeam('${t.teamId}','${esc(t.teamName)}')"><i class="fas fa-trash"></i></button>
+      </td>
+    </tr>`).join('');
+}
+
+async function deleteTeam(id, name) {
+  if (!confirm(`Delete team "${name}"? This cannot be undone.`)) return;
+  try {
+    await apiDel('/api/admin/teams/'+id);
+    loadTeams();
+    notify('Team deleted','success');
+  } catch (e) { notify(e.message,'danger'); }
+}
+
+// ── SCORE EDIT ───────────────────────────────────────────────────────────────
+function openScoreEdit(teamId, teamName, score) {
+  document.getElementById('score-team-id').value = teamId;
+  document.getElementById('score-team-name').textContent = teamName;
+  document.getElementById('score-input').value = score;
+  openModal('score-modal');
+}
+
+async function saveScore() {
+  const id    = document.getElementById('score-team-id').value;
+  const score = parseInt(document.getElementById('score-input').value)||0;
+  try {
+    await apiPost('/api/admin/teams/'+id+'/score', { score });
+    closeModal('score-modal');
+    loadDashboard();
+    notify('Score updated','success');
+  } catch (e) { notify(e.message,'danger'); }
+}
+
+// ── SUBMISSIONS ──────────────────────────────────────────────────────────────
+async function loadSubmissions() {
+  const feed = document.getElementById('sub-feed');
+  try {
+    const d = await apiGet('/api/admin/submissions');
+    if (!d.submissions.length) { feed.innerHTML = '<div style="text-align:center;padding:24px;color:var(--muted)">No submissions yet</div>'; return; }
+    feed.innerHTML = d.submissions.slice(0,200).map(s => {
+      const cls = s.result==='correct'?'sub-correct':s.result==='rabbit_hole'?'sub-rabbit':'sub-wrong';
+      const label = s.result==='correct'?'✅ Correct':s.result==='rabbit_hole'?'🕳 Rabbit':'❌ Wrong';
+      const time = new Date(s.ts).toLocaleTimeString();
+      return `<div class="sub-item">
+        <span class="sub-result ${cls}">${label}</span>
+        <div class="sub-info">
+          <div class="sub-team">${esc(s.teamName)}</div>
+          <div class="sub-flag">${esc(s.flag||'')} <span style="color:var(--muted);margin-left:6px">${time}</span></div>
+        </div>
+        <div style="font-size:.75rem;color:var(--muted)">${s.scoreChange>0?'+':''}<b>${s.scoreChange||0}</b> pts</div>
+      </div>`;
+    }).join('');
+  } catch { feed.innerHTML = '<div style="text-align:center;padding:24px;color:var(--danger)">Failed to load</div>'; }
+}
+
+// ── BROADCAST ─────────────────────────────────────────────────────────────────
+async function sendBroadcast() {
+  const msg = document.getElementById('bc-msg').value.trim();
+  if (!msg) return notify('Enter a message','danger');
+  try {
+    await apiPost('/api/admin/broadcast', { message: msg });
+    document.getElementById('bc-msg').value = '';
+    notify('Broadcast sent!','success');
+    loadBroadcasts();
+  } catch (e) { notify(e.message,'danger'); }
+}
+
+async function loadBroadcasts() {
+  try {
+    const d = await apiGet('/api/admin/dashboard');
+    const hist = document.getElementById('bc-history');
+    if (!d.broadcasts?.length) { hist.innerHTML = '<div style="color:var(--muted);font-size:.85rem">No broadcasts yet</div>'; return; }
+    hist.innerHTML = d.broadcasts.map(b=>`
+      <div style="background:var(--surface2);border-radius:10px;padding:12px 16px;margin-bottom:10px;font-size:.9rem">
+        <div style="font-weight:600;margin-bottom:4px">${esc(b.message)}</div>
+        <div style="font-size:.75rem;color:var(--muted)">${new Date(b.ts).toLocaleString()}</div>
+      </div>`).join('');
+  } catch {}
+}
+
+// ── WEBSOCKET ─────────────────────────────────────────────────────────────────
+function connectAdminWS() {
+  // Admin doesn't need WS, but we poll live counts
+  // WS connection would require auth — using polling instead for admin
+  setInterval(async () => {
+    try {
+      const r = await fetch(API+'/health');
+      const d = await r.json();
+      document.getElementById('live-count').textContent = d.clients || 0;
+      document.getElementById('st-online').textContent  = d.clients || 0;
+    } catch {}
+  }, 5000);
+}
+
+// ── MODAL HELPERS ─────────────────────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeClueModal() { closeModal('clue-modal'); }
+// Click outside modal to close
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target===m) m.classList.remove('open'); }));
+
+// ── NOTIFICATION ──────────────────────────────────────────────────────────────
+let toastTimer;
+function notify(msg, type='success') {
+  const t = document.getElementById('notif-toast');
+  t.textContent = (type==='success'?'✅ ':'❌ ') + msg;
+  t.className = type==='success' ? 'success-t' : 'danger-t';
+  t.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.style.display='none', 3500);
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+// ── ENTER KEY ─────────────────────────────────────────────────────────────────
+document.getElementById('l-pass').addEventListener('keydown', e => { if (e.key==='Enter') doAdminLogin(); });
+</script>
+</body>
+</html>

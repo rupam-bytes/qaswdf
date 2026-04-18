@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SECCOM 2025 | Treasure Hunt</title>
+<link rel="icon" href="https://upload.wikimedia.org/wikipedia/en/thumb/3/36/Brainware_University.svg/250px-Brainware_University.svg.png">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050812;
+  --surface: rgba(255,255,255,0.04);
+  --surface2: rgba(255,255,255,0.08);
+  --border: rgba(255,255,255,0.1);
+  --accent: #00d4ff;
+  --accent2: #7c3aed;
+  --accent3: #f59e0b;
+  --success: #10b981;
+  --danger: #ef4444;
+  --text: #f1f5f9;
+  --muted: #64748b;
+  --gold: #ffd700;
+  --silver: #c0c0c0;
+  --bronze: #cd7f32;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+h1,h2,h3,h4{font-family:'Syne',sans-serif}
+
+/* ── Loading ── */
+#splash{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .6s ease}
+#splash.gone{opacity:0;pointer-events:none}
+.splash-logo{width:80px;height:80px;border-radius:50%;border:2px solid var(--accent);padding:4px;margin-bottom:24px;animation:logoSpin 1.5s ease-out forwards}
+@keyframes logoSpin{from{transform:rotate(-180deg) scale(0)}to{transform:rotate(0) scale(1)}}
+.splash-bar{width:200px;height:3px;background:var(--surface2);border-radius:2px;overflow:hidden;margin-top:16px}
+.splash-progress{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:2px;animation:progress 1.8s ease-out forwards}
+@keyframes progress{from{width:0}to{width:100%}}
+.splash-text{font-family:'Syne',sans-serif;font-size:1.1rem;letter-spacing:.2em;color:var(--accent);margin-bottom:8px}
+
+/* ── Auth ── */
+#auth-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at 30% 70%,rgba(124,58,237,.2),transparent 60%),radial-gradient(ellipse at 70% 30%,rgba(0,212,255,.15),transparent 60%)}
+.auth-card{width:100%;max-width:420px;background:rgba(255,255,255,.05);backdrop-filter:blur(24px);border:1px solid var(--border);border-radius:24px;padding:40px 32px;box-shadow:0 32px 64px rgba(0,0,0,.5)}
+.auth-card h2{font-size:1.8rem;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
+.auth-card p{color:var(--muted);font-size:.9rem;margin-bottom:28px}
+.auth-tabs{display:flex;background:var(--surface);border-radius:12px;padding:4px;margin-bottom:24px}
+.auth-tab{flex:1;padding:10px;border:none;background:transparent;color:var(--muted);border-radius:9px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.9rem;transition:all .2s}
+.auth-tab.active{background:var(--surface2);color:var(--text);font-weight:600}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.field input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;color:var(--text);font-size:.95rem;font-family:'DM Sans',sans-serif;transition:border-color .2s,box-shadow .2s;outline:none}
+.field input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,212,255,.15)}
+.btn{width:100%;padding:14px;border:none;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Syne',sans-serif;letter-spacing:.03em;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;box-shadow:0 8px 24px rgba(0,212,255,.2)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(0,212,255,.3)}
+.btn-danger{background:linear-gradient(135deg,#dc2626,#ef4444);color:#fff}
+.btn-success{background:linear-gradient(135deg,#059669,#10b981);color:#fff}
+.btn-ghost{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--surface2)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+.error-msg{color:var(--danger);font-size:.85rem;text-align:center;margin-top:12px;min-height:20px}
+
+/* ── Main App ── */
+#app-screen{min-height:100vh;display:none;flex-direction:column}
+#app-screen.active{display:flex}
+
+/* ── Top Bar ── */
+.topbar{background:rgba(5,8,18,.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.topbar-logo{width:36px;height:36px;border-radius:8px;border:1px solid var(--border)}
+.topbar-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800}
+.topbar-title span{color:var(--accent)}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.score-badge{background:linear-gradient(135deg,var(--accent2),var(--accent));border-radius:20px;padding:6px 14px;font-weight:700;font-family:'Syne',sans-serif;font-size:.9rem}
+.icon-btn{width:36px;height:36px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;font-size:.9rem}
+.icon-btn:hover{background:var(--surface2);border-color:var(--accent)}
+
+/* ── Nav ── */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(5,8,18,.95);backdrop-filter:blur(16px);border-top:1px solid var(--border);display:flex;z-index:100;padding:8px 0 env(safe-area-inset-bottom,8px)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;cursor:pointer;color:var(--muted);border:none;background:transparent;transition:color .2s;font-size:.65rem;font-family:'DM Sans',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.nav-item i{font-size:1.1rem}
+.nav-item.active{color:var(--accent)}
+.nav-item.active i{filter:drop-shadow(0 0 6px var(--accent))}
+
+/* ── Pages ── */
+.page{display:none;flex:1;overflow-y:auto;padding:20px 20px 100px}
+.page.active{display:block}
+.page-title{font-size:1.4rem;font-weight:800;margin-bottom:6px}
+.page-sub{color:var(--muted);font-size:.85rem;margin-bottom:24px}
+
+/* ── Clue Cards ── */
+.clue-grid{display:grid;gap:16px}
+.clue-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;transition:all .3s;cursor:pointer;position:relative;overflow:hidden}
+.clue-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--accent2),var(--accent));opacity:0;transition:opacity .3s;pointer-events:none}
+.clue-card:hover{border-color:rgba(0,212,255,.4);transform:translateY(-2px);box-shadow:0 12px 32px rgba(0,0,0,.3)}
+.clue-card.solved{border-color:rgba(16,185,129,.3);background:rgba(16,185,129,.05)}
+.clue-card.solved::after{content:'SOLVED';position:absolute;top:12px;right:12px;font-size:.65rem;font-weight:700;color:var(--success);background:rgba(16,185,129,.15);padding:3px 10px;border-radius:20px;letter-spacing:.1em}
+.clue-tier{font-size:.7rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.15em;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.clue-title{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:8px}
+.clue-text{color:var(--muted);font-size:.9rem;line-height:1.6;margin-bottom:16px}
+.clue-points{font-size:.8rem;font-weight:600;color:var(--accent3)}
+.submit-area{margin-top:4px;display:flex;gap:8px}
+.flag-input{flex:1;background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:.85rem;outline:none;transition:border-color .2s}
+.flag-input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,212,255,.15)}
+.submit-btn{padding:10px 18px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;font-weight:700;cursor:pointer;font-size:.85rem;transition:all .2s;white-space:nowrap}
+.submit-btn:hover{transform:translateY(-1px)}
+.submit-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.result-toast{margin-top:8px;padding:10px 14px;border-radius:10px;font-size:.85rem;font-weight:500;display:none}
+.result-toast.correct{background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.3);color:#34d399}
+.result-toast.wrong{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:#f87171}
+.result-toast.rabbit{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);color:#fbbf24}
+
+/* ── Leaderboard ── */
+.lb-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.lb-update{font-size:.75rem;color:var(--muted)}
+.lb-list{display:grid;gap:10px}
+.lb-item{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 18px;display:flex;align-items:center;gap:14px;transition:all .2s}
+.lb-item.me{border-color:rgba(0,212,255,.4);background:rgba(0,212,255,.05)}
+.lb-rank{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;min-width:36px;text-align:center}
+.lb-rank.r1{color:var(--gold)}
+.lb-rank.r2{color:var(--silver)}
+.lb-rank.r3{color:var(--bronze)}
+.lb-info{flex:1}
+.lb-name{font-weight:600;font-size:.95rem}
+.lb-meta{font-size:.78rem;color:var(--muted);margin-top:2px}
+.lb-score{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:var(--accent)}
+
+/* ── Profile ── */
+.profile-hero{background:linear-gradient(135deg,var(--accent2),var(--accent));border-radius:20px;padding:28px;margin-bottom:20px;text-align:center}
+.profile-avatar{width:72px;height:72px;border-radius:50%;border:3px solid rgba(255,255,255,.3);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;background:rgba(255,255,255,.15)}
+.profile-name{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;margin-bottom:4px}
+.profile-score{font-size:2rem;font-weight:800;font-family:'Syne',sans-serif}
+.profile-score small{font-size:.9rem;font-weight:400;opacity:.7;margin-left:4px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;text-align:center}
+.stat-value{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:var(--accent)}
+.stat-label{font-size:.75rem;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.08em}
+
+/* ── Broadcast Toast ── */
+#broadcast-toast{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:200;max-width:90%;width:480px;background:linear-gradient(135deg,rgba(124,58,237,.95),rgba(0,212,255,.95));backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:16px 20px;box-shadow:0 20px 48px rgba(0,0,0,.4);display:none;animation:slideDown .4s ease-out}
+@keyframes slideDown{from{transform:translateX(-50%) translateY(-20px);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}
+#broadcast-toast .toast-title{font-weight:700;font-size:.9rem;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+#broadcast-toast .toast-msg{font-size:.9rem;opacity:.9}
+
+/* ── Tier Banner ── */
+.tier-banner{background:linear-gradient(135deg,var(--accent3),#f97316);border-radius:14px;padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:12px}
+.tier-banner i{font-size:1.4rem}
+.tier-banner .tier-label{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;opacity:.8}
+.tier-banner .tier-val{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800}
+
+/* ── Spinner ── */
+.spin{border:2px solid rgba(255,255,255,.3);border-left-color:#fff;border-radius:50%;width:16px;height:16px;animation:rotating 1s linear infinite;display:inline-block}
+@keyframes rotating{to{transform:rotate(360deg)}}
+
+/* ── Misc ── */
+.empty-state{text-align:center;padding:48px 20px;color:var(--muted)}
+.empty-state i{font-size:2.5rem;margin-bottom:12px;opacity:.4}
+.section-tag{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.15em;color:var(--accent);margin-bottom:4px}
+.divider{height:1px;background:var(--border);margin:20px 0}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <img src="https://upload.wikimedia.org/wikipedia/en/thumb/3/36/Brainware_University.svg/250px-Brainware_University.svg.png" class="splash-logo" alt="">
+  <div class="splash-text">SECCOM 2025</div>
+  <div class="splash-bar"><div class="splash-progress"></div></div>
+</div>
+
+<!-- BROADCAST TOAST -->
+<div id="broadcast-toast">
+  <div class="toast-title"><i class="fas fa-broadcast-tower"></i> Admin Broadcast</div>
+  <div class="toast-msg" id="toast-msg-text"></div>
+</div>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen">
+  <div class="auth-card">
+    <img src="https://upload.wikimedia.org/wikipedia/en/thumb/3/36/Brainware_University.svg/250px-Brainware_University.svg.png" style="width:56px;height:56px;border-radius:12px;margin-bottom:16px">
+    <h2>Treasure Hunt</h2>
+    <p>SECCOM 2025 — Register or login to start hunting</p>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">Login</button>
+      <button class="auth-tab" onclick="switchTab('register')">Register</button>
+    </div>
+
+    <!-- Login Form -->
+    <div id="login-form">
+      <div class="field"><label>Team Name</label><input id="l-teamname" type="text" placeholder="Your team name" autocomplete="username"></div>
+      <div class="field"><label>Password</label><input id="l-pass" type="password" placeholder="Team password" autocomplete="current-password"></div>
+      <button class="btn btn-primary" onclick="doLogin()"><i class="fas fa-sign-in-alt"></i> Enter the Hunt</button>
+    </div>
+
+    <!-- Register Form -->
+    <div id="register-form" style="display:none">
+      <div class="field"><label>Team Name</label><input id="r-teamname" type="text" placeholder="Choose a team name" autocomplete="off"></div>
+      <div class="field"><label>Password</label><input id="r-pass" type="password" placeholder="Create password (min 6 chars)" autocomplete="new-password"></div>
+      <div class="field"><label>Member Names (optional)</label><input id="r-members" type="text" placeholder="e.g. Alice, Bob, Charlie"></div>
+      <button class="btn btn-primary" onclick="doRegister()"><i class="fas fa-user-plus"></i> Create Team</button>
+    </div>
+
+    <div class="error-msg" id="auth-error"></div>
+  </div>
+</div>
+
+<!-- APP SCREEN -->
+<div id="app-screen">
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <img src="https://upload.wikimedia.org/wikipedia/en/thumb/3/36/Brainware_University.svg/250px-Brainware_University.svg.png" class="topbar-logo">
+      <div class="topbar-title">SECCOM <span>2025</span></div>
+    </div>
+    <div class="topbar-right">
+      <div class="score-badge" id="topbar-score">0 pts</div>
+      <button class="icon-btn" onclick="doLogout()" title="Logout"><i class="fas fa-sign-out-alt"></i></button>
+    </div>
+  </div>
+
+  <!-- Pages -->
+  <div id="page-clues" class="page active">
+    <div class="section-tag">Active Challenge</div>
+    <div class="page-title">Clues</div>
+    <div class="page-sub">Solve each clue by submitting the correct flag</div>
+    <div id="tier-banner" class="tier-banner" style="display:none">
+      <i class="fas fa-unlock-alt"></i>
+      <div><div class="tier-label">Current Tier</div><div class="tier-val" id="current-tier-val">1</div></div>
+    </div>
+    <div id="clues-list" class="clue-grid"><div class="empty-state"><i class="fas fa-compass fa-spin"></i><p>Loading clues…</p></div></div>
+  </div>
+
+  <div id="page-leaderboard" class="page">
+    <div class="lb-header">
+      <div>
+        <div class="section-tag">Rankings</div>
+        <div class="page-title">Leaderboard</div>
+      </div>
+      <button class="icon-btn" onclick="loadLeaderboard()" title="Refresh"><i class="fas fa-sync-alt"></i></button>
+    </div>
+    <div id="lb-list" class="lb-list"><div class="empty-state"><i class="fas fa-trophy"></i><p>Loading…</p></div></div>
+  </div>
+
+  <div id="page-profile" class="page">
+    <div class="section-tag">Your Account</div>
+    <div class="page-title">Profile</div>
+    <div id="profile-content"><div class="empty-state"><i class="fas fa-user"></i><p>Loading…</p></div></div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="switchPage('clues',this)">
+      <i class="fas fa-map-marked-alt"></i>Clues
+    </button>
+    <button class="nav-item" onclick="switchPage('leaderboard',this)">
+      <i class="fas fa-trophy"></i>Rankings
+    </button>
+    <button class="nav-item" onclick="switchPage('profile',this)">
+      <i class="fas fa-user-circle"></i>Profile
+    </button>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ─────────────────────────────────────────────────────────────────
+const API = window.location.origin; // Same server serves API and frontend
+let token = localStorage.getItem('th_token');
+let teamId = localStorage.getItem('th_teamid');
+let teamName = localStorage.getItem('th_teamname');
+let myScore = 0;
+let ws = null;
+let gameState = { currentTier: 1 };
+
+// ── SPLASH ─────────────────────────────────────────────────────────────────
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('splash').classList.add('gone');
+    if (token) { showApp(); } else { showAuth(); }
+  }, 1900);
+});
+
+// ── AUTH ───────────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.getElementById('login-form').style.display   = tab==='login'    ? 'block' : 'none';
+  document.getElementById('register-form').style.display = tab==='register' ? 'block' : 'none';
+  document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', (i===0&&tab==='login')||(i===1&&tab==='register')));
+  document.getElementById('auth-error').textContent = '';
+}
+
+async function doLogin() {
+  const tn = document.getElementById('l-teamname').value.trim();
+  const pw = document.getElementById('l-pass').value;
+  if (!tn || !pw) return setErr('Fill in all fields');
+  try {
+    const r = await api('/api/auth/login', 'POST', { teamName: tn, password: pw });
+    saveAuth(r);
+    showApp();
+  } catch (e) { setErr(e.message || 'Login failed'); }
+}
+
+async function doRegister() {
+  const tn = document.getElementById('r-teamname').value.trim();
+  const pw = document.getElementById('r-pass').value;
+  const members = document.getElementById('r-members').value.split(',').map(s=>s.trim()).filter(Boolean);
+  if (!tn || !pw) return setErr('Fill in all fields');
+  if (pw.length < 6) return setErr('Password must be at least 6 characters');
+  try {
+    const r = await api('/api/auth/register', 'POST', { teamName: tn, password: pw, memberNames: members });
+    saveAuth(r);
+    showApp();
+  } catch (e) { setErr(e.message || 'Registration failed'); }
+}
+
+function saveAuth(r) {
+  token = r.token; teamId = r.teamId; teamName = r.teamName;
+  localStorage.setItem('th_token', token);
+  localStorage.setItem('th_teamid', teamId);
+  localStorage.setItem('th_teamname', teamName);
+}
+
+function doLogout() {
+  localStorage.clear();
+  if (ws) ws.close();
+  token = teamId = teamName = null;
+  document.getElementById('app-screen').classList.remove('active');
+  document.getElementById('auth-screen').style.display = 'flex';
+}
+
+function setErr(msg) { document.getElementById('auth-error').textContent = msg; }
+
+function showAuth() { document.getElementById('auth-screen').style.display = 'flex'; }
+
+async function showApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app-screen').classList.add('active');
+  await loadGameState();
+  loadClues();
+  connectWS();
+  startLocationTracking();
+}
+
+// ── API HELPER ─────────────────────────────────────────────────────────────
+async function api(path, method='GET', body) {
+  const opts = { method, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer '+token } };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(API+path, opts);
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+// ── WEBSOCKET ──────────────────────────────────────────────────────────────
+function connectWS() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(`${proto}://${location.host}/ws?token=${token}`);
+  ws.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    switch (msg.type) {
+      case 'broadcast':
+        showBroadcastToast(msg.message);
+        break;
+      case 'leaderboard_update':
+        if (document.getElementById('page-leaderboard').classList.contains('active'))
+          renderLeaderboard(msg.leaderboard);
+        break;
+      case 'tier_update':
+        gameState.currentTier = msg.tier;
+        document.getElementById('current-tier-val').textContent = msg.tier;
+        document.getElementById('tier-banner').style.display = 'flex';
+        showBroadcastToast(`🔓 New tier unlocked: Tier ${msg.tier}`);
+        loadClues();
+        break;
+      case 'game_toggle':
+        if (!msg.active) showBroadcastToast('⏸️ Game paused by admin');
+        else showBroadcastToast('▶️ Game resumed!');
+        break;
+    }
+  };
+  ws.onclose = () => setTimeout(connectWS, 3000); // auto-reconnect
+  ws.onerror = console.error;
+}
+
+function showBroadcastToast(msg) {
+  const t = document.getElementById('broadcast-toast');
+  document.getElementById('toast-msg-text').textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 6000);
+}
+
+// ── GAME STATE ─────────────────────────────────────────────────────────────
+async function loadGameState() {
+  try {
+    const d = await api('/api/game/state');
+    gameState = d.gameState;
+    myScore = d.team?.score || 0;
+    document.getElementById('topbar-score').textContent = myScore + ' pts';
+    if (gameState.currentTier > 0) {
+      document.getElementById('current-tier-val').textContent = gameState.currentTier;
+      document.getElementById('tier-banner').style.display = 'flex';
+    }
+  } catch (e) { console.error(e); }
+}
+
+// ── CLUES ──────────────────────────────────────────────────────────────────
+let solvedClues = new Set();
+
+async function loadClues() {
+  const list = document.getElementById('clues-list');
+  try {
+    const d = await api('/api/clues');
+    solvedClues = new Set(d.clues.filter(c=>c.solved).map(c=>c.clueId));
+    renderClues(d.clues);
+  } catch { list.innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>Failed to load clues</p></div>'; }
+}
+
+function renderClues(clues) {
+  const list = document.getElementById('clues-list');
+  if (!clues.length) {
+    list.innerHTML = '<div class="empty-state"><i class="fas fa-hourglass-start"></i><p>No clues available yet. Stay tuned!</p></div>';
+    return;
+  }
+  list.innerHTML = clues.map(c => `
+    <div class="clue-card ${c.solved?'solved':''}" id="clue-${c.clueId}">
+      <div class="clue-tier"><i class="fas fa-layer-group"></i> Tier ${c.unlockTier}</div>
+      <div class="clue-title">${escHtml(c.title)}</div>
+      <div class="clue-text">${escHtml(c.clueText)}</div>
+      ${c.hint ? `<div style="font-size:.8rem;color:var(--accent3);margin-bottom:12px"><i class="fas fa-lightbulb"></i> Hint: ${escHtml(c.hint)}</div>` : ''}
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div class="clue-points"><i class="fas fa-star"></i> ${c.points} pts</div>
+        ${c.solved ? '<div style="font-size:.8rem;color:var(--success);font-weight:600"><i class="fas fa-check-circle"></i> Solved!</div>' : ''}
+      </div>
+      ${!c.solved ? `
+      <div class="submit-area">
+        <input class="flag-input" id="flag-${c.clueId}" placeholder="FLAG{...}" type="text" spellcheck="false" autocomplete="off">
+        <button class="submit-btn" id="sbtn-${c.clueId}" onclick="submitFlag('${c.clueId}')">Submit</button>
+      </div>
+      <div class="result-toast" id="res-${c.clueId}"></div>
+      ` : ''}
+    </div>
+  `).join('');
+
+  // Enter key on flag inputs
+  clues.forEach(c => {
+    const inp = document.getElementById('flag-'+c.clueId);
+    if (inp) inp.addEventListener('keydown', e => { if (e.key==='Enter') submitFlag(c.clueId); });
+  });
+}
+
+async function submitFlag(clueId) {
+  const inp  = document.getElementById('flag-'+clueId);
+  const btn  = document.getElementById('sbtn-'+clueId);
+  const res  = document.getElementById('res-'+clueId);
+  const flag = inp.value.trim();
+  if (!flag) return;
+
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spin"></div>';
+
+  try {
+    const d = await api('/api/clues/submit', 'POST', { clueId, flag });
+    res.style.display = 'block';
+    if (d.result === 'correct') {
+      res.className = 'result-toast correct';
+      res.textContent = d.message;
+      solvedClues.add(clueId);
+      myScore += d.scoreChange;
+      document.getElementById('topbar-score').textContent = myScore + ' pts';
+      setTimeout(loadClues, 1500);
+    } else if (d.result === 'rabbit_hole') {
+      res.className = 'result-toast rabbit';
+      res.textContent = d.message;
+      myScore = Math.max(0, myScore + d.scoreChange);
+      document.getElementById('topbar-score').textContent = myScore + ' pts';
+      btn.disabled = false; btn.textContent = 'Submit';
+    } else if (d.result === 'already_solved') {
+      res.className = 'result-toast correct';
+      res.textContent = '✅ Already solved!';
+      btn.disabled = false; btn.textContent = 'Submit';
+    } else {
+      res.className = 'result-toast wrong';
+      res.textContent = d.message;
+      btn.disabled = false; btn.textContent = 'Submit';
+      inp.focus();
+    }
+  } catch (e) {
+    res.style.display = 'block';
+    res.className = 'result-toast wrong';
+    res.textContent = e.message || 'Submission error';
+    btn.disabled = false; btn.textContent = 'Submit';
+  }
+}
+
+// ── LEADERBOARD ────────────────────────────────────────────────────────────
+async function loadLeaderboard() {
+  try {
+    const d = await api('/api/leaderboard');
+    renderLeaderboard(d.leaderboard);
+  } catch { document.getElementById('lb-list').innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>Failed to load</p></div>'; }
+}
+
+function renderLeaderboard(lb) {
+  const list = document.getElementById('lb-list');
+  if (!lb.length) { list.innerHTML = '<div class="empty-state"><i class="fas fa-trophy"></i><p>No teams yet</p></div>'; return; }
+  list.innerHTML = lb.map(t => {
+    const isMe = t.teamId === teamId;
+    const rankClass = t.rank===1?'r1':t.rank===2?'r2':t.rank===3?'r3':'';
+    const medals = {1:'🥇',2:'🥈',3:'🥉'};
+    return `
+    <div class="lb-item ${isMe?'me':''}">
+      <div class="lb-rank ${rankClass}">${medals[t.rank]||t.rank}</div>
+      <div class="lb-info">
+        <div class="lb-name">${escHtml(t.teamName)} ${isMe?'<span style="font-size:.7rem;color:var(--accent)">(you)</span>':''}</div>
+        <div class="lb-meta">${t.solvedCount} solved · ${t.rabbitHoles} rabbit holes</div>
+      </div>
+      <div class="lb-score">${t.score}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── PROFILE ────────────────────────────────────────────────────────────────
+async function loadProfile() {
+  try {
+    const d = await api('/api/game/state');
+    const team = d.team;
+    const initials = (team.teamName||'T').slice(0,2).toUpperCase();
+    document.getElementById('profile-content').innerHTML = `
+      <div class="profile-hero">
+        <div class="profile-avatar">${initials}</div>
+        <div class="profile-name">${escHtml(team.teamName)}</div>
+        <div class="profile-score">${team.score||0}<small>pts</small></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-value">${(team.solvedClues||[]).length}</div><div class="stat-label">Clues Solved</div></div>
+        <div class="stat-card"><div class="stat-value">${team.rabbitHoles||0}</div><div class="stat-label">Rabbit Holes</div></div>
+      </div>
+      ${team.memberNames?.length ? `
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:16px">
+        <div class="section-tag" style="margin-bottom:10px">Team Members</div>
+        ${team.memberNames.map(m=>`<div style="padding:6px 0;border-bottom:1px solid var(--border);font-size:.9rem">${escHtml(m)}</div>`).join('')}
+      </div>` : ''}
+      <button class="btn btn-danger" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    `;
+  } catch { document.getElementById('profile-content').innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>Failed to load profile</p></div>'; }
+}
+
+// ── NAVIGATION ─────────────────────────────────────────────────────────────
+function switchPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  btn.classList.add('active');
+  if (name==='leaderboard') loadLeaderboard();
+  if (name==='profile') loadProfile();
+}
+
+// ── LOCATION ───────────────────────────────────────────────────────────────
+function startLocationTracking() {
+  if (!navigator.geolocation) return;
+  const opts = { enableHighAccuracy: true, maximumAge: 30000, timeout: 10000 };
+  navigator.geolocation.watchPosition(pos => {
+    api('/api/location', 'POST', {
+      lat: pos.coords.latitude,
+      lng: pos.coords.longitude,
+      accuracy: pos.coords.accuracy
+    }).catch(()=>{});
+  }, null, opts);
+}
+
+// ── UTILS ──────────────────────────────────────────────────────────────────
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
